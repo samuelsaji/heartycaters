@@ -23,30 +23,28 @@
   document.querySelectorAll('[data-jump]').forEach(function(b){b.addEventListener('click',function(){
     var t=document.getElementById(b.dataset.jump); if(t) t.scrollIntoView({behavior:'smooth',block:'start'});
   })});
-  // enquiry form (front-end only for now)
+  // contact page enquiry form -> WhatsApp
   var f=document.getElementById('enq');
   if(f){
-    var ph=document.getElementById('f-phone'),gu=document.getElementById('f-guests'),err=document.getElementById('f-err');
-    // phone: digits only, while typing and on paste
+    var ph=document.getElementById('f-phone'),err=document.getElementById('f-err');
     ph.addEventListener('input',function(){var c=ph.value.replace(/\D/g,'').slice(0,12);if(c!==ph.value)ph.value=c});
-    // guests: whole numbers only
-    gu.addEventListener('input',function(){var c=gu.value.replace(/\D/g,'');if(c!==gu.value)gu.value=c});
+    var dt=document.getElementById('f-date');if(dt)dt.min=new Date().toISOString().slice(0,10);
     function fail(el,msg){err.textContent=msg;err.hidden=false;el.focus()}
+    var r=function(n){var e=f.querySelector('input[name="'+n+'"]:checked');return e?e.value:''};
+    var g=function(id){var e=document.getElementById(id);return e?e.value.trim():''};
     f.addEventListener('submit',function(e){
       e.preventDefault();err.hidden=true;
-      var n=document.getElementById('f-name');
-      if(!n.value.trim())return fail(n,'Please enter your name.');
+      if(!g('f-name'))return fail(document.getElementById('f-name'),'Please enter your name.');
       if(ph.value.length<10)return fail(ph,'Please enter a valid phone number (at least 10 digits).');
-      if(gu.value&&parseInt(gu.value,10)<50)return fail(gu,'We cater events of 50 guests or more.');
-      var g=function(id){var e=document.getElementById(id);return e?e.value.trim():''};
-      var L=['*New booking enquiry – Hearty Caterers website*','','Name: '+g('f-name'),'Phone: '+ph.value,'Event: '+g('f-type')];
+      var L=['*New booking enquiry – Hearty Caterers website*','','Name: '+g('f-name'),'Phone: '+ph.value,'Event: '+r('f-type')];
       if(g('f-date'))L.push('Date: '+g('f-date').split('-').reverse().join('-'));
-      if(g('f-guests'))L.push('Guests: '+g('f-guests'));
+      if(r('f-guests'))L.push('Guests: '+r('f-guests'));
       if(g('f-menu'))L.push('Menu: '+g('f-menu'));
       if(g('f-venue'))L.push('Venue: '+g('f-venue'));
       if(g('f-msg'))L.push('Notes: '+g('f-msg'));
+      L.push('Contact me by: '+r('f-pref'));
       var url='https://wa.me/919562383456?text='+encodeURIComponent(L.join('\n'));
-      var ok=document.getElementById('ok');ok.innerHTML='WhatsApp has opened with your details. Tap <b>Send</b> there and our team will call you back. <a href="'+url+'" target="_blank" rel="noopener">Open WhatsApp again</a>';ok.hidden=false;
+      var ok=document.getElementById('ok');ok.innerHTML='WhatsApp has opened with your details. Tap <b>Send</b> there and our team will get back to you. <a href="'+url+'" target="_blank" rel="noopener">Open WhatsApp again</a>';ok.hidden=false;
       window.open(url,'_blank')||(location.href=url); f.reset();
     });
   }
