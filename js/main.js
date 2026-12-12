@@ -1,7 +1,14 @@
 
 (function(){
   var nav=document.getElementById('nav'),mb=document.getElementById('menuBtn');
-  if(mb){mb.onclick=function(){var o=nav.classList.toggle('open');mb.setAttribute('aria-expanded',o)};}
+  if(mb){
+    var setOpen=function(o){nav.classList.toggle('open',o);mb.setAttribute('aria-expanded',o);mb.setAttribute('aria-label',o?'Close menu':'Open menu')};
+    mb.onclick=function(e){e.stopPropagation();setOpen(!nav.classList.contains('open'))};
+    // tap or click outside the menu closes it
+    document.addEventListener('click',function(e){if(nav.classList.contains('open')&&!nav.querySelector('ul').contains(e.target))setOpen(false)});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&nav.classList.contains('open')){setOpen(false);mb.focus()}});
+    nav.querySelectorAll('ul a').forEach(function(a){a.addEventListener('click',function(){setOpen(false)})});
+  }
   // tabs (home menu preview / gallery filters / menu switch)
   document.querySelectorAll('[data-tabs]').forEach(function(group){
     var btns=group.querySelectorAll('button');
