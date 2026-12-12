@@ -494,3 +494,12 @@ html.bk-lock{overflow:hidden}
 .bk-done{display:grid;gap:14px;align-content:center;min-height:300px}
 .bk-done h2{font-size:32px}
 @media (max-width:760px){.bk{place-items:start center}.bk-card{grid-template-columns:1fr}.bk-side{display:none}.bk-row{grid-template-columns:1fr}.bk-main{padding:26px 20px}}
+
+/* download menu */
+.dl-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;margin:6px 0 26px;text-align:center}
+.dl-wrap small{font-size:13px;color:var(--text)}
+/* dark contact form: light calendar icon and native controls */
+.book input,.book select,.book textarea{color-scheme:dark}
+.book input[type="date"]::-webkit-calendar-picker-indicator{opacity:.9;cursor:pointer}
+/* hero buttons: same size on phones */
+@media (max-width:560px){.hero .ctas{display:grid;grid-template-columns:1fr;width:min(100%,300px)}.hero .ctas .btn{justify-content:space-between}}
