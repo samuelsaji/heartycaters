@@ -127,3 +127,5 @@
     window.open(url,'_blank')||(location.href=url);
   });
 })();
+// custom menu chips: open the category they point to
+document.querySelectorAll('.cchips a[href^="#c-"]').forEach(function(a){a.addEventListener('click',function(e){var d=document.querySelector(a.getAttribute('href'));if(d&&d.tagName==='DETAILS'){e.preventDefault();d.open=true;setTimeout(function(){d.scrollIntoView({behavior:'smooth',block:'start'})},30)}})});

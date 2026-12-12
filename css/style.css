@@ -536,3 +536,33 @@ html.bk-lock{overflow:hidden}
 .kpi-ico{transition:transform .35s ease}
 .kpi:hover .kpi-ico{transform:scale(1.08) rotate(-4deg)}
 @media (hover:none){.btn:hover,.mcard:hover,.kpi:hover,.t:hover,.ccard:hover,.step:hover,.svc:hover{transform:none}}
+
+/* custom menu: accordion (one category open at a time) */
+.cgrid{columns:auto;display:grid;gap:14px;max-width:900px;margin-inline:auto}
+details.ccard{margin:0;padding:0;transition:box-shadow .3s ease}
+details.ccard:hover{transform:none}
+details.ccard summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:16px;padding:20px 24px}
+details.ccard summary::-webkit-details-marker{display:none}
+details.ccard summary h3{flex:1;margin:0;padding:0;border:0}
+details.ccard summary h3 small{margin-left:auto;margin-right:4px}
+.cplus{position:relative;flex:none;width:18px;height:18px}
+.cplus::before,.cplus::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:2.5px;margin:-1.25px 0 0 -8px;background:var(--maroon);border-radius:2px;transition:transform .3s ease}
+.cplus::after{transform:rotate(90deg)}
+details.ccard[open] .cplus::after{transform:rotate(0)}
+details.ccard[open]{box-shadow:0 18px 40px rgba(29,21,20,.10)}
+details.ccard[open] summary{border-bottom:2px solid var(--maroon);margin:0 24px;padding-inline:0}
+details.ccard ul{padding:6px 24px 16px}
+details.ccard[open] ul{animation:cfade .3s ease}
+@keyframes cfade{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+details.ccard summary:focus-visible{outline:3px solid var(--coral);outline-offset:2px;border-radius:20px}
+details.ccard summary::after{display:none}
+details.ccard{scroll-margin-top:90px}
+details.ccard summary h3>span{flex-wrap:wrap}
+
+/* menu switch + filter buttons: clean red hover */
+.menu-tabs button{transition:background .25s ease,color .25s ease,border-color .25s ease,box-shadow .25s ease,transform .25s ease}
+.menu-tabs button:hover,.menu-tabs button:focus-visible{background:var(--maroon);border-color:var(--maroon);color:#fff;transform:translateY(-2px);box-shadow:0 10px 22px rgba(142,27,23,.25)}
+.menu-tabs button:active{transform:translateY(0);box-shadow:none}
+.dark .menu-tabs button:hover{background:var(--maroon);border-color:var(--maroon)}
+.cchips .chip{transition:background .25s ease,color .25s ease,border-color .25s ease,transform .25s ease}
+.cchips .chip:hover{background:var(--maroon);border-color:var(--maroon);color:#fff;transform:translateY(-2px)}
