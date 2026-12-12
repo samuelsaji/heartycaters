@@ -454,3 +454,43 @@ header.scrolled .nav{padding-block:10px;border-bottom-color:transparent}
 .book .form-err{grid-column:1/-1;color:#FFB4A3;font-weight:700;margin:0}
 /* photo grids are clickable */
 .setup-grid figure{cursor:zoom-in}
+
+/* booking popup */
+html.bk-lock{overflow:hidden}
+.bk{position:fixed;inset:0;z-index:200;background:rgba(14,9,8,.72);display:grid;place-items:center;padding:16px;overflow-y:auto;animation:bkfade .2s ease}
+@keyframes bkfade{from{opacity:0}to{opacity:1}}
+.bk-card{position:relative;display:grid;grid-template-columns:300px 1fr;width:min(940px,100%);background:#fff;border-radius:26px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35);animation:bkup .25s ease}
+@keyframes bkup{from{transform:translateY(18px)}to{transform:none}}
+.bk-side{background:var(--maroon);color:#F6DCD6;padding:34px 28px;display:flex;flex-direction:column;gap:18px}
+.bk-side img{width:150px;height:auto}
+.bk-side h3{color:#fff;font-size:24px;font-style:italic}
+.bk-side ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.bk-side li{padding-left:24px;position:relative}
+.bk-side li::before{content:"";position:absolute;left:0;top:7px;width:12px;height:7px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg)}
+.bk-side p{margin-top:auto;font-size:14px;line-height:1.6}
+.bk-side b{color:#fff;font-size:16px}
+.bk-main{position:relative;padding:34px clamp(22px,4vw,40px)}
+.bk-x{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:0;background:var(--blush);color:var(--ink);font-size:16px;cursor:pointer}
+.bk-x:hover{background:#F2DCD3}
+#bk-form{display:grid;gap:14px}
+#bk-form h2{font-size:clamp(24px,3vw,32px);margin:-6px 0 4px}
+#bk-form label{display:grid;gap:6px;font-size:14px;font-weight:600;color:var(--ink)}
+#bk-form small{font-weight:400;color:var(--text)}
+#bk-form input,#bk-form textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--blush);border:1.5px solid transparent;border-radius:12px;padding:11px 14px;width:100%;min-width:0}
+#bk-form input:focus,#bk-form textarea:focus{outline:none;border-color:var(--maroon);background:#fff}
+.bk-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.bk-types{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.bk-types legend{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:8px;padding:0}
+.bk-types label{display:block!important}
+.bk-types input{position:absolute;opacity:0;width:1px;height:1px}
+.bk-types span{display:inline-block;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);font-size:14px;font-weight:600;cursor:pointer;background:#fff}
+.bk-types input:checked+span{background:var(--maroon);border-color:var(--maroon);color:#fff}
+.bk-types input:focus-visible+span{outline:3px solid var(--coral);outline-offset:2px}
+.bk-send{justify-self:start;background:#1F8F4E}
+.bk-send:hover{background:#18763F}
+.bk-send .arr{color:#1F8F4E}
+.bk-err{color:#B3261E;font-weight:700;margin:0}
+.bk-note{font-size:13px;margin:-4px 0 0}
+.bk-done{display:grid;gap:14px;align-content:center;min-height:300px}
+.bk-done h2{font-size:32px}
+@media (max-width:760px){.bk{place-items:start center}.bk-card{grid-template-columns:1fr}.bk-side{display:none}.bk-row{grid-template-columns:1fr}.bk-main{padding:26px 20px}}

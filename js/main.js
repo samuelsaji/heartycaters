@@ -31,7 +31,16 @@
       if(!n.value.trim())return fail(n,'Please enter your name.');
       if(ph.value.length<10)return fail(ph,'Please enter a valid phone number (at least 10 digits).');
       if(gu.value&&parseInt(gu.value,10)<50)return fail(gu,'We cater events of 50 guests or more.');
-      document.getElementById('ok').hidden=false; f.reset();
+      var g=function(id){var e=document.getElementById(id);return e?e.value.trim():''};
+      var L=['*New booking enquiry – Hearty Caterers website*','','Name: '+g('f-name'),'Phone: '+ph.value,'Event: '+g('f-type')];
+      if(g('f-date'))L.push('Date: '+g('f-date').split('-').reverse().join('-'));
+      if(g('f-guests'))L.push('Guests: '+g('f-guests'));
+      if(g('f-menu'))L.push('Menu: '+g('f-menu'));
+      if(g('f-venue'))L.push('Venue: '+g('f-venue'));
+      if(g('f-msg'))L.push('Notes: '+g('f-msg'));
+      var url='https://wa.me/919562383456?text='+encodeURIComponent(L.join('\n'));
+      var ok=document.getElementById('ok');ok.innerHTML='WhatsApp has opened with your details. Tap <b>Send</b> there and our team will call you back. <a href="'+url+'" target="_blank" rel="noopener">Open WhatsApp again</a>';ok.hidden=false;
+      window.open(url,'_blank')||(location.href=url); f.reset();
     });
   }
   // photo viewer: gallery page grid + "We set the stage too" grids
@@ -68,3 +77,53 @@
 (function(){var y=new Date().getFullYear();document.querySelectorAll(".yr").forEach(function(e){e.textContent=y});})();
 // FAQ: only one answer open at a time
 (function(){var ds=[].slice.call(document.querySelectorAll("details"));ds.forEach(function(d){d.addEventListener("toggle",function(){if(d.open){ds.forEach(function(o){if(o!==d&&o.open)o.open=false})}})});})();
+// Booking popup: every "Book Now" / "Plan your event" / enquiry link opens it; sends the details to Hearty on WhatsApp
+(function(){
+  var WA='919562383456';
+  var types=['Wedding','Engagement / Reception','Corporate','Birthday / Party','Outdoor event','Other'];
+  var m=document.createElement('div');m.className='bk';m.hidden=true;m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-labelledby','bk-title');
+  m.innerHTML='<div class="bk-card">'+
+   '<div class="bk-side"><img src="images/logo-white.png" alt="Hearty Caterers"><h3>Food is where the heart is…</h3><ul><li>Free menu planning</li><li>Tasting before you confirm</li><li>Events from 50 to 5000 guests</li></ul><p>Prefer to call?<br><b>+91 95623 83456</b><br><b>+91 81369 65051</b></p></div>'+
+   '<div class="bk-main"><button type="button" class="bk-x" aria-label="Close">✕</button>'+
+   '<form id="bk-form" novalidate><span class="eyebrow">Book your event</span><h2 id="bk-title">Tell us about your event</h2>'+
+   '<div class="bk-row"><label>Your name<input id="bk-name" autocomplete="name" required></label><label>Phone / WhatsApp<input id="bk-phone" type="tel" inputmode="numeric" maxlength="12" autocomplete="tel" placeholder="10-digit number" required></label></div>'+
+   '<fieldset class="bk-types"><legend>Event type</legend>'+types.map(function(t,i){return '<label><input type="radio" name="bk-type" value="'+t+'"'+(i?'':' checked')+'><span>'+t+'</span></label>'}).join('')+'</fieldset>'+
+   '<div class="bk-row"><label>Event date<input id="bk-date" type="date"></label><label>Number of guests<input id="bk-guests" type="number" inputmode="numeric" min="50" placeholder="Minimum 50"></label></div>'+
+   '<label>Venue / location<input id="bk-venue" placeholder="Hall or town"></label>'+
+   '<label>Anything else? <small>(optional)</small><textarea id="bk-msg" rows="2" placeholder="Menu ideas, live counters, décor…"></textarea></label>'+
+   '<p class="bk-err" role="alert" hidden></p>'+
+   '<button class="btn bk-send" type="submit">Send on WhatsApp <span class="arr" aria-hidden="true">→</span></button>'+
+   '<p class="bk-note">Opens WhatsApp with your details filled in. Just tap send.</p></form>'+
+   '<div class="bk-done" hidden><h2>Almost done!</h2><p>WhatsApp has opened with your booking details. Tap <b>Send</b> there and our team will call you back shortly.</p><a class="btn bk-again" target="_blank" rel="noopener">Open WhatsApp again <span class="arr" aria-hidden="true">→</span></a></div>'+
+   '</div></div>';
+  document.body.appendChild(m);
+  var f=m.querySelector('#bk-form'),err=m.querySelector('.bk-err'),done=m.querySelector('.bk-done'),last=null;
+  var ph=m.querySelector('#bk-phone'),gu=m.querySelector('#bk-guests');
+  ph.addEventListener('input',function(){var c=ph.value.replace(/\D/g,'').slice(0,12);if(c!==ph.value)ph.value=c});
+  gu.addEventListener('input',function(){var c=gu.value.replace(/\D/g,'');if(c!==gu.value)gu.value=c});
+  m.querySelector('#bk-date').min=new Date().toISOString().slice(0,10);
+  function open(){last=document.activeElement;f.hidden=false;done.hidden=true;err.hidden=true;m.hidden=false;document.documentElement.classList.add('bk-lock');setTimeout(function(){m.querySelector('#bk-name').focus()},50)}
+  function close(){m.hidden=true;document.documentElement.classList.remove('bk-lock');if(last)last.focus()}
+  m.querySelector('.bk-x').onclick=close;
+  m.addEventListener('click',function(e){if(e.target===m)close()});
+  document.addEventListener('keydown',function(e){if(!m.hidden&&e.key==='Escape')close()});
+  document.querySelectorAll('a[href$="#book"]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var n=document.getElementById('nav');if(n)n.classList.remove('open');open()})});
+  function fail(el,msg){err.textContent=msg;err.hidden=false;el.focus()}
+  f.addEventListener('submit',function(e){
+    e.preventDefault();err.hidden=true;
+    var name=m.querySelector('#bk-name');
+    if(!name.value.trim())return fail(name,'Please enter your name.');
+    if(ph.value.length<10)return fail(ph,'Please enter a valid phone number (at least 10 digits).');
+    if(gu.value&&parseInt(gu.value,10)<50)return fail(gu,'We cater events of 50 guests or more.');
+    var d=m.querySelector('#bk-date').value,type=(m.querySelector('input[name="bk-type"]:checked')||{}).value;
+    var lines=['*New booking enquiry – Hearty Caterers website*','','Name: '+name.value.trim(),'Phone: '+ph.value,'Event: '+type];
+    if(d)lines.push('Date: '+d.split('-').reverse().join('-'));
+    if(gu.value)lines.push('Guests: '+gu.value);
+    var v=m.querySelector('#bk-venue').value.trim();if(v)lines.push('Venue: '+v);
+    var x=m.querySelector('#bk-msg').value.trim();if(x)lines.push('Notes: '+x);
+    var url='https://wa.me/'+WA+'?text='+encodeURIComponent(lines.join('\n'));
+    m.querySelector('.bk-again').href=url;
+    f.hidden=true;done.hidden=false;
+    window.open(url,'_blank')||(location.href=url);
+  });
+})();
