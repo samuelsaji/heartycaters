@@ -1,3 +1,13 @@
+// ===== Enquiry forms -> Google Sheet =====
+// Paste the Google Apps Script web app URL here (see setup/google-sheet-script.gs).
+var HEARTY_SHEET_URL='';
+function heartySend(data,cb){
+  if(!HEARTY_SHEET_URL){cb(false);return}
+  data.page=location.pathname.split('/').pop()||'index.html';
+  var body=new URLSearchParams();Object.keys(data).forEach(function(k){body.append(k,data[k]||'')});
+  fetch(HEARTY_SHEET_URL,{method:'POST',mode:'no-cors',body:body}).then(function(){cb(true)}).catch(function(){cb(false)});
+}
+var HEARTY_FAIL='Sorry, we couldn’t send your enquiry right now. Please call or WhatsApp us on +91 95623 83456.';
 
 (function(){
   var nav=document.getElementById('nav'),mb=document.getElementById('menuBtn');
@@ -36,16 +46,12 @@
       e.preventDefault();err.hidden=true;
       if(!g('f-name'))return fail(document.getElementById('f-name'),'Please enter your name.');
       if(ph.value.length<10)return fail(ph,'Please enter a valid phone number (at least 10 digits).');
-      var L=['*New booking enquiry – Hearty Caterers website*','','Name: '+g('f-name'),'Phone: '+ph.value,'Event: '+r('f-type')];
-      if(g('f-date'))L.push('Date: '+g('f-date').split('-').reverse().join('-'));
-      if(r('f-guests'))L.push('Guests: '+r('f-guests'));
-      if(g('f-menu'))L.push('Menu: '+g('f-menu'));
-      if(g('f-venue'))L.push('Venue: '+g('f-venue'));
-      if(g('f-msg'))L.push('Notes: '+g('f-msg'));
-      L.push('Contact me by: '+r('f-pref'));
-      var url='https://wa.me/919562383456?text='+encodeURIComponent(L.join('\n'));
-      var ok=document.getElementById('ok');ok.innerHTML='WhatsApp has opened with your details. Tap <b>Send</b> there and our team will get back to you. <a href="'+url+'" target="_blank" rel="noopener">Open WhatsApp again</a>';ok.hidden=false;
-      window.open(url,'_blank')||(location.href=url); f.reset();
+      var btn=f.querySelector('button[type=submit]');btn.disabled=true;
+      heartySend({form:'Contact page',name:g('f-name'),phone:ph.value,event:r('f-type'),date:g('f-date'),guests:r('f-guests'),menu:g('f-menu'),venue:g('f-venue'),notes:g('f-msg'),contact_by:r('f-pref')},function(sent){
+        btn.disabled=false;
+        if(!sent){err.textContent=HEARTY_FAIL;err.hidden=false;return}
+        var ok=document.getElementById('ok');ok.textContent='Thank you! We’ve received your enquiry and our team will contact you shortly.';ok.hidden=false;f.reset();
+      });
     });
   }
   // photo viewer: gallery page grid + "We set the stage too" grids
@@ -97,9 +103,9 @@
    '<label>Venue / location<input id="bk-venue" placeholder="Hall or town"></label>'+
    '<label>Anything else? <small>(optional)</small><textarea id="bk-msg" rows="2" placeholder="Menu ideas, live counters, décor…"></textarea></label>'+
    '<p class="bk-err" role="alert" hidden></p>'+
-   '<button class="btn bk-send" type="submit">Send on WhatsApp <span class="arr" aria-hidden="true">→</span></button>'+
-   '<p class="bk-note">Opens WhatsApp with your details filled in. Just tap send.</p></form>'+
-   '<div class="bk-done" hidden><h2>Almost done!</h2><p>WhatsApp has opened with your booking details. Tap <b>Send</b> there and our team will call you back shortly.</p><a class="btn bk-again" target="_blank" rel="noopener">Open WhatsApp again <span class="arr" aria-hidden="true">→</span></a></div>'+
+   '<button class="btn bk-send" type="submit">Send enquiry <span class="arr" aria-hidden="true">→</span></button>'+
+   '<p class="bk-note">We usually reply within a few hours.</p></form>'+
+   '<div class="bk-done" hidden><h2>Thank you!</h2><p>We’ve received your enquiry. Our team will call you shortly to plan your event.</p></div>'+
    '</div></div>';
   document.body.appendChild(m);
   var f=m.querySelector('#bk-form'),err=m.querySelector('.bk-err'),done=m.querySelector('.bk-done'),last=null;
@@ -121,15 +127,12 @@
     if(ph.value.length<10)return fail(ph,'Please enter a valid phone number (at least 10 digits).');
     if(gu.value&&parseInt(gu.value,10)<50)return fail(gu,'We cater events of 50 guests or more.');
     var d=m.querySelector('#bk-date').value,type=(m.querySelector('input[name="bk-type"]:checked')||{}).value;
-    var lines=['*New booking enquiry – Hearty Caterers website*','','Name: '+name.value.trim(),'Phone: '+ph.value,'Event: '+type];
-    if(d)lines.push('Date: '+d.split('-').reverse().join('-'));
-    if(gu.value)lines.push('Guests: '+gu.value);
-    var v=m.querySelector('#bk-venue').value.trim();if(v)lines.push('Venue: '+v);
-    var x=m.querySelector('#bk-msg').value.trim();if(x)lines.push('Notes: '+x);
-    var url='https://wa.me/'+WA+'?text='+encodeURIComponent(lines.join('\n'));
-    m.querySelector('.bk-again').href=url;
-    f.hidden=true;done.hidden=false;
-    window.open(url,'_blank')||(location.href=url);
+    var sb=m.querySelector('.bk-send');sb.disabled=true;
+    heartySend({form:'Book Now popup',name:name.value.trim(),phone:ph.value,event:type,date:d,guests:gu.value,menu:'',venue:m.querySelector('#bk-venue').value.trim(),notes:m.querySelector('#bk-msg').value.trim(),contact_by:''},function(sent){
+      sb.disabled=false;
+      if(!sent){err.textContent=HEARTY_FAIL;err.hidden=false;return}
+      f.reset();f.hidden=true;done.hidden=false;
+    });
   });
 })();
 // custom menu chips: open the category they point to

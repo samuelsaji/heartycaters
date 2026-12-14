@@ -632,3 +632,8 @@ details.ccard summary h3>span{flex-wrap:wrap}
 .ct-mini span{font-size:13px}
 @media (max-width:960px){.ct-grid{grid-template-columns:1fr}.ct-quick{grid-template-columns:1fr 1fr}}
 @media (max-width:520px){.ct-row{grid-template-columns:1fr}.ct-q{padding:16px}.ct-q b{font-size:18px}}
+/* send buttons back to brand red */
+.bk-send{background:var(--maroon)}
+.bk-send:hover{background:var(--red);box-shadow:0 10px 22px rgba(142,27,23,.28)}
+.bk-send .arr{color:var(--maroon)}
+.btn:disabled{opacity:.6;cursor:wait;transform:none}
