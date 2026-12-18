@@ -663,3 +663,27 @@ html.hc-leaving body{opacity:0;transition:opacity .18s ease}
 img.hc-img{opacity:0;transition:opacity .6s ease}
 img.hc-img.ok{opacity:1}
 @media (prefers-reduced-motion:reduce){body,.hero .bg,.banner .bg,.hero .wrap>*,.banner .wrap>*,.kpis>.kpi{animation:none!important}.rv,img.hc-img{opacity:1!important;transform:none!important}}
+
+/* ===== Motion, round 2: a little more life ===== */
+@keyframes hc-down{from{opacity:0;transform:translateY(-100%)}to{opacity:1;transform:none}}
+@keyframes hc-pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes hc-ring{0%{box-shadow:0 0 0 0 rgba(37,211,102,.45)}70%,100%{box-shadow:0 0 0 16px rgba(37,211,102,0)}}
+header{animation:hc-down .7s cubic-bezier(.2,.7,.2,1) both}
+.kpis>.kpi .kpi-ico{animation:hc-pop .6s cubic-bezier(.3,1.4,.5,1) both}
+.kpis>.kpi:nth-child(1) .kpi-ico{animation-delay:.8s}.kpis>.kpi:nth-child(2) .kpi-ico{animation-delay:.9s}
+.kpis>.kpi:nth-child(3) .kpi-ico{animation-delay:1s}.kpis>.kpi:nth-child(4) .kpi-ico{animation-delay:1.1s}
+.wa-float:not(.hide){animation:hc-ring 2.4s ease-out 2s infinite}
+/* stronger scroll-in, side entrances for two-column blocks */
+.rv{transform:translateY(34px);transition-duration:.85s}
+.rv.rv-l{transform:translateX(-46px)}
+.rv.rv-r{transform:translateX(46px)}
+.rv.in{transform:none}
+/* photos inside cards settle from a slight zoom */
+.rv img{transform:scale(1.08);transition:transform 1.3s cubic-bezier(.2,.7,.2,1),opacity .6s ease}
+.rv.in img{transform:none}
+/* eyebrow dash draws in */
+.eyebrow::before{transition:width .7s cubic-bezier(.2,.7,.2,1) .25s}
+.eyebrow.ln-pre::before{width:0}
+.hero .bg,.banner .bg{will-change:transform}
+@media (prefers-reduced-motion:reduce){header,.kpis>.kpi .kpi-ico,.wa-float{animation:none!important}.eyebrow.ln-pre::before{width:22px}}
+html,body{overflow-x:clip}

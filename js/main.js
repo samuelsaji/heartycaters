@@ -146,15 +146,25 @@ document.querySelectorAll('.cchips a[href^="#c-"]').forEach(function(a){a.addEve
     if(!en.isIntersecting)return;var el=en.target;io.unobserve(el);el.classList.add('in');
     // hand transforms back to hover effects once the entrance has finished
     var d=parseFloat(el.style.getPropertyValue('--d'))||0;
-    setTimeout(function(){el.classList.remove('rv','in');el.style.removeProperty('--d')},(d+.75)*1000);
+    setTimeout(function(){el.classList.remove('rv','in','rv-l','rv-r');el.style.removeProperty('--d')},(d+1.35)*1000);
   })},{threshold:.12,rootMargin:'0px 0px -40px 0px'});
   var mark=function(el,delay){if(el.closest('.rv')||el.closest('.reveal')||el.closest('footer'))return;
     if(!below(el))return;el.classList.add('rv');if(delay)el.style.setProperty('--d',delay+'s');io.observe(el)};
+  // two-column blocks: left side slides in from the left, right side from the right
+  document.querySelectorAll('.about, .why').forEach(function(g){[].slice.call(g.children).forEach(function(c,i){
+    if(!below(c))return;c.classList.remove('reveal','pre');c.classList.add(i?'rv-r':'rv-l');mark(c,i*.12)})});
   // grids: children rise in one after another
   ['.svc-grid','.t-grid','.steps','.menu-cards','.feats','.setup-grid','.gal-full','.cgrid','.why-list','.ct-quick','.svc-rows','.kpis'].forEach(function(s){
-    document.querySelectorAll(s).forEach(function(g){[].slice.call(g.children).forEach(function(c,i){mark(c,Math.min(i%4,3)*.09)})})});
+    document.querySelectorAll(s).forEach(function(g){[].slice.call(g.children).forEach(function(c,i){mark(c,Math.min(i%4,3)*.12)})})});
   // section headings and standalone blocks
   document.querySelectorAll('section .head, section h2, .reels, .dl-wrap, .menu-switch, .map-card, .faq-wrap, .ct-form, .ct-side, .mb-head, .why-img, .collage').forEach(function(el){mark(el,0)});
+  // eyebrow dash draws in when its section arrives
+  var lio=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){lio.unobserve(en.target);en.target.classList.remove('ln-pre')}})},{threshold:.5});
+  document.querySelectorAll('.eyebrow').forEach(function(e){if(below(e)){e.classList.add('ln-pre');lio.observe(e)}});
+  // gentle parallax on the hero / banner photo
+  var bgs=[].slice.call(document.querySelectorAll('.hero .bg, .banner .bg')),tick=false;
+  if(bgs.length&&'translate' in document.body.style){addEventListener('scroll',function(){if(tick)return;tick=true;requestAnimationFrame(function(){
+    var y=scrollY;bgs.forEach(function(b){if(y<innerHeight*1.2)b.style.translate='0 '+(y*.22).toFixed(1)+'px'});tick=false})},{passive:true})}
   // count-up for the stat cards (500+, 10+)
   var cio=new IntersectionObserver(function(es){es.forEach(function(en){if(!en.isIntersecting)return;cio.unobserve(en.target);
     var b=en.target,m=b.textContent.trim().match(/^(\d+)(\+?)$/);if(!m)return;var to=+m[1],t0=null,dur=1400;
