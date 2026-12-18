@@ -637,3 +637,29 @@ details.ccard summary h3>span{flex-wrap:wrap}
 .bk-send:hover{background:var(--red);box-shadow:0 10px 22px rgba(142,27,23,.28)}
 .bk-send .arr{color:var(--maroon)}
 .btn:disabled{opacity:.6;cursor:wait;transform:none}
+
+/* ===== Motion: subtle entrances & transitions ===== */
+@keyframes hc-up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes hc-zoom-hero{from{transform:scale(1.12)}to{transform:scale(1.04)}}
+@keyframes hc-zoom{from{transform:scale(1.08)}to{transform:scale(1)}}
+@keyframes hc-fade{from{opacity:0}to{opacity:1}}
+body{animation:hc-fade .45s ease both}
+html.hc-leaving body{opacity:0;transition:opacity .18s ease}
+/* hero + page banners: slow settle of the photo, text rises in one line at a time */
+.hero .bg{animation:hc-zoom-hero 2.2s cubic-bezier(.2,.7,.2,1) both}
+.banner .bg{animation:hc-zoom 2s cubic-bezier(.2,.7,.2,1) both}
+.hero .wrap>*,.banner .wrap>*{animation:hc-up .85s cubic-bezier(.2,.7,.2,1) both}
+.hero .wrap>*:nth-child(1),.banner .wrap>*:nth-child(1){animation-delay:.15s}
+.hero .wrap>*:nth-child(2),.banner .wrap>*:nth-child(2){animation-delay:.27s}
+.hero .wrap>*:nth-child(3),.banner .wrap>*:nth-child(3){animation-delay:.39s}
+.hero .wrap>*:nth-child(4),.banner .wrap>*:nth-child(4){animation-delay:.51s}
+.kpis>.kpi{animation:hc-up .8s cubic-bezier(.2,.7,.2,1) both}
+.kpis>.kpi:nth-child(1){animation-delay:.55s}.kpis>.kpi:nth-child(2){animation-delay:.65s}
+.kpis>.kpi:nth-child(3){animation-delay:.75s}.kpis>.kpi:nth-child(4){animation-delay:.85s}
+/* scroll-in for cards and headings (added by main.js, only below the fold) */
+.rv{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+.rv.in{opacity:1;transform:none}
+/* photos fade in as they load */
+img.hc-img{opacity:0;transition:opacity .6s ease}
+img.hc-img.ok{opacity:1}
+@media (prefers-reduced-motion:reduce){body,.hero .bg,.banner .bg,.hero .wrap>*,.banner .wrap>*,.kpis>.kpi{animation:none!important}.rv,img.hc-img{opacity:1!important;transform:none!important}}
